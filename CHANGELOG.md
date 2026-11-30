@@ -28,7 +28,7 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - Relative samplesheet paths that do not exist relative to the launch folder are looked up relative to the samplesheet
 
 ### `Fixed`
-- MetaPhlAn ran out of memory on its first attempt with the current database (`mpa_vJan26_CHOCOPhlAnSGB_202611`, ~43 GB in memory): it now gets 48 GB (`process_medium` gave 36 GB), and 96 GB on a retry
+- MetaPhlAn ran out of memory on its first attempt with the current database (`mpa_vJan26_CHOCOPhlAnSGB_202611`, ~43 GB in memory): it now gets 48 GB (`process_medium` gave 36 GB), and 96 GB on a retry, and 16 CPUs (was 8)
 - `CITATIONS.md`: the Kraken2 entry cited the MetaPhlAn 4 paper; added fastp, Bowtie2, SAMtools, SeqKit (2), Bracken and ShortBRED; completed the MetaPhlAn 4 reference; removed a Docker DOI that does not resolve
 - MultiQC methods description: lists the tools that ran with their references again (lost when `lib/` was removed), and acknowledges nf-core
 - Pipeline DOI: the Zenodo concept DOI (all versions) instead of the DOI of release v0.5.0-beta
