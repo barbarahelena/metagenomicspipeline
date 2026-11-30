@@ -46,7 +46,7 @@ Files are named after the sample (`sample` column of the samplesheet). Before ru
 ![MultiQC - FastQC adapter content plot](images/mqc_fastqc_adapter.png)
 
 > [!NOTE]
-> FastQC runs on the raw reads, so the FastQC plots in the MultiQC report show _untrimmed_ reads. They may contain adapter sequence and regions with low quality.
+> FastQC runs on the raw reads, so the FastQC plots in the MultiQC report show _untrimmed_ reads. They may contain adapter sequence and regions with low quality. Not run with `--skip_fastqc`.
 
 ### fastp
 

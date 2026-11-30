@@ -192,7 +192,7 @@ Test data:
 
 Compute environments:
 
-- `snellius`: the Snellius HPC (SURF): SLURM, Singularity, and job names without special characters
+- `snellius`: the Snellius HPC (SURF). Not defined in this pipeline: it is the institutional profile from [nf-core/configs](https://github.com/nf-core/configs), loaded automatically (SLURM with a partition per task, Apptainer, job names without special characters)
 - `beast`: a large local server: at most 80 CPUs and 200 GB per task, and at most 2 MetaPhlAn and HUMAnN tasks at once
 - `local`: at most 2 MetaPhlAn and HUMAnN tasks at once
 - `dkfz_plus`: LSF cluster with Singularity
@@ -249,11 +249,11 @@ The process names are in the log of a run (e.g. `METAGENOMICSPIPELINE:PREPROCESS
 
 ### HPC settings
 
-I had some problems getting Nextflow pipelines to work on an HPC. This is a short list of issues I encountered with solutions. These solutions are all implemented, although for SLURM use and the job name replacement you have to use `-profile snellius`.
+I had some problems getting Nextflow pipelines to work on an HPC. This is a short list of issues I encountered with solutions. On Snellius, the institutional `-profile snellius` from nf-core/configs takes care of SLURM, the container engine and the job names; on other clusters, use the configs below in your own config file (`-c`).
 
 #### Use singularity
 
-Docker usually does not work on HPCs for security reasons; the alternative is Singularity (or Apptainer). Run the pipeline with `-profile singularity`. If you use `-profile snellius`, singularity is also enabled.
+Docker usually does not work on HPCs for security reasons; the alternative is Singularity (or Apptainer). Run the pipeline with `-profile singularity`. The Snellius institutional profile enables Apptainer.
 
 #### Retry failed jobs
 
@@ -261,12 +261,12 @@ Because SLURM jobs might occasionally fail, every task is retried once before th
 
 #### Use slurm
 
-If you're using a scheduler on a computing cluster, you should define that in the process scope configuration file. The queue size and rate limit of job submissions are also defined. The configs below are used in the `-profile snellius` but with a specified partition name. Make sure you replace the partition name when using this profile on other computing clusters.
+If you're using a scheduler on a computing cluster, you should define that in the process scope configuration file. The queue size and rate limit of job submissions are also defined. Replace the partition name with one of your cluster. Set the partition with `queue`, not with `-p` in `clusterOptions`: Nextflow checks the status of its jobs in the `queue` partition, so a job sent elsewhere by `clusterOptions` is lost after a few minutes and its task failed while it still runs.
 
 ```groovy
 process {
-    executor       = 'slurm'
-    clusterOptions = '-p partitionname'
+    executor = 'slurm'
+    queue    = 'partitionname'
 }
 executor {
     queueSize       = 50
@@ -276,7 +276,7 @@ executor {
 
 #### Job names with special characters
 
-On some HPCs, certain characters such as parentheses and colons are not allowed in the SLURM job names. The config below is used in the `-profile snellius`.
+On some HPCs, certain characters such as parentheses and colons are not allowed in the SLURM job names. The config below replaces them (the Snellius institutional profile does this too).
 
 ```groovy
 executor {

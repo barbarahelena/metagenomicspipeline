@@ -29,6 +29,7 @@ record MetagenomicsOptions {
     fasta: Path?
     bowtie2_index: Path?
 
+    skip_fastqc: Boolean
     skip_preprocessing: Boolean
     skip_qualityfilter: Boolean
     skip_hostfilter: Boolean

@@ -21,9 +21,15 @@ workflow PREPROCESSING {
     //
     // MODULE: FastQC on the raw reads, one report per run (local names must differ from the emit names below)
     //
-    def fastqc_results = FASTQC(ch_samples.map { s ->
-        record(id: s.run_accession ? "${s.id}_${s.run_accession}" : s.id, fastq: s.fastq)
-    })
+    def ch_out_fastqc_zip = channel.empty()
+    def ch_out_fastqc     = channel.empty()
+    if (!opts.skip_fastqc) {
+        def fastqc_results = FASTQC(ch_samples.map { s ->
+            record(id: s.run_accession ? "${s.id}_${s.run_accession}" : s.id, fastq: s.fastq)
+        })
+        ch_out_fastqc_zip = fastqc_results.flatMap { r -> r.zip }
+        ch_out_fastqc     = fastqc_results.flatMap { r -> r.html + r.zip }
+    }
 
     def ch_reads = ch_samples.map { s -> record(id: s.id, single_end: s.single_end, run_accession: s.run_accession, fastq: s.fastq) }
     def ch_mqc          = channel.empty()
@@ -110,8 +116,8 @@ workflow PREPROCESSING {
 
     emit:
     reads: Channel<Reads>       = ch_out_reads
-    fastqc_zip: Channel<Path>   = fastqc_results.flatMap { r -> r.zip }
-    fastqc: Channel<Path>       = fastqc_results.flatMap { r -> r.html + r.zip }
+    fastqc_zip: Channel<Path>   = ch_out_fastqc_zip
+    fastqc: Channel<Path>       = ch_out_fastqc
     mqc: Channel<Path>          = ch_mqc
     fastp: Channel<Path>        = ch_out_fastp
     bowtie2: Channel<Path>      = ch_out_bowtie2

@@ -17,8 +17,10 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - CI: `nextflow lint` and nf-test on the minimum and latest Nextflow version
 - Documentation rewritten for this version: usage, output and parameters (generated from `nextflow_schema.json`, which now describes every parameter)
 - `run_accession` column in the samplesheet schema; FastQC, fastp and Bowtie2 file names include it
+- `--skip_fastqc` to skip FastQC on the raw reads
 
 ### `Changed`
+- Subsampling uses the method of [osmoflow](https://github.com/barbarahelena/osmoflow): it samples a proportion of `(n + 5√n + 10) / reads` (was `n / reads + 0.01`, rounded to 2 decimals) with the same seed and keeps the first `n` reads, streaming R1 and R2 at the same time instead of writing uncompressed temporary files. Samples with at most `n` reads are kept whole (before, samples up to ~1% above `n` were). From the same reads, both pipelines now keep the identical subsample. `*_readcount.txt` also gives the reads kept (`Reads out`)
 - nf-validation replaced by nf-schema 3.0.0; samplesheet validation by `assets/schema_input.json` instead of `bin/check_samplesheet.py`
 - `--max_cpus`, `--max_memory` and `--max_time` replaced by `process.resourceLimits` (set in a profile or your own config)
 - FastQC (0.13.0) and MultiQC (1.35) are local typed modules, adapted from nf-core/modules
@@ -27,6 +29,7 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - Relative samplesheet paths that do not exist relative to the launch folder are looked up relative to the samplesheet
 
 ### `Fixed`
+- MetaPhlAn ran out of memory on its first attempt with the current database (`mpa_vJan26_CHOCOPhlAnSGB_202611`, ~43 GB in memory): it now gets 48 GB (`process_medium` gave 36 GB), and 96 GB on a retry, and 16 CPUs (was 8)
 - `CITATIONS.md`: the Kraken2 entry cited the MetaPhlAn 4 paper; added fastp, Bowtie2, SAMtools, SeqKit (2), Bracken and ShortBRED; completed the MetaPhlAn 4 reference; removed a Docker DOI that does not resolve
 - MultiQC methods description: lists the tools that ran with their references again (lost when `lib/` was removed), and acknowledges nf-core
 - Pipeline DOI: the Zenodo concept DOI (all versions) instead of the DOI of release v0.5.0-beta
@@ -41,6 +44,7 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - `--hook_url` (Slack/Teams notifications), `--kraken2_save_minimizers` (unused), nf-validation options
 - `lib/` Groovy classes, `CUSTOM_DUMPSOFTWAREVERSIONS`, `SAMPLESHEETCHECK`, nf-core template GitHub workflows (AWS tests, nf-core lint)
 - nf-core template files: issue template links, `CODE_OF_CONDUCT.md`, Dockstore, Gitpod and devcontainer configs, `pyproject.toml`
+- `snellius` profile: Snellius is an institutional profile in nf-core/configs now, and `-profile snellius` loads that one. This pipeline's profile also added `-p genoa` to every job, overriding the partition the institutional profile picks, so Nextflow checked the job status in the wrong partition and failed every task that ran longer than a few minutes while it still ran
 
 ## v.1.0.0 - [28/7/2025]
 

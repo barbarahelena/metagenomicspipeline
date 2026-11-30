@@ -99,11 +99,17 @@
             "fa_icon": "fas fa-forward",
             "description": "",
             "properties": {
+                "skip_fastqc": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "default": false,
+                    "description": "Skip FastQC on the raw reads."
+                },
                 "skip_preprocessing": {
                     "type": "boolean",
                     "fa_icon": "fas fa-forward",
                     "default": false,
-                    "description": "Skip all preprocessing (quality filtering, host read removal, run merging, subsampling); FastQC still runs."
+                    "description": "Skip all preprocessing (quality filtering, host read removal, run merging, subsampling); FastQC still runs unless --skip_fastqc."
                 },
                 "skip_qualityfilter": {
                     "type": "boolean",

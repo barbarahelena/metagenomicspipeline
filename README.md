@@ -24,7 +24,7 @@
 5. Antibiotic resistance genes: [`ShortBRED`](https://github.com/biobakery/shortbred) (optional)
 6. Present a MultiQC report ([`MultiQC`](http://multiqc.info/))
 
-If you only want to use certain parts of the pipeline, you can use the flags `--skip_preprocessing`, `--skip_metaphlan` and `--skip_humann` to skip certain subworkflows. To get Kraken2/Bracken profiles, use `--skip_kraken false`; for ShortBRED, `--skip_shortbred false`.
+If you only want to use certain parts of the pipeline, you can use the flags `--skip_fastqc`, `--skip_preprocessing`, `--skip_metaphlan` and `--skip_humann` to skip certain subworkflows. To get Kraken2/Bracken profiles, use `--skip_kraken false`; for ShortBRED, `--skip_shortbred false`.
 
 ## Usage
 
@@ -56,7 +56,7 @@ nextflow run barbarahelena/metagenomicspipeline \
 
 The subsampling level is by default 20 million reads. If you want to change this subsampling level, you can specify it by using `--subsamplelevel 10000000` (to set it to 10 million, for example).
 
-I recommend using `docker` or `singularity`, this is a lot less error prone because of the containerized environments. If you don't have container software installed, you can also use `conda` as profile. On an Apple Silicon Mac, add `arm` (e.g. `-profile docker,arm`). For users at the University of Amsterdam: use the profile `snellius` if you are using the Snellius (uses Singularity by default).
+I recommend using `docker` or `singularity`, this is a lot less error prone because of the containerized environments. If you don't have container software installed, you can also use `conda` as profile. On an Apple Silicon Mac, add `arm` (e.g. `-profile docker,arm`). For users at the University of Amsterdam: on Snellius, use `-profile snellius`, the institutional profile from [nf-core/configs](https://github.com/nf-core/configs) (SLURM and Apptainer).
 
 You can also run a test on a small mock gut community in `assets/testdata` (you don't need data or databases for this), using:
 
