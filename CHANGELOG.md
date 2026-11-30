@@ -42,6 +42,7 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - `--hook_url` (Slack/Teams notifications), `--kraken2_save_minimizers` (unused), nf-validation options
 - `lib/` Groovy classes, `CUSTOM_DUMPSOFTWAREVERSIONS`, `SAMPLESHEETCHECK`, nf-core template GitHub workflows (AWS tests, nf-core lint)
 - nf-core template files: issue template links, `CODE_OF_CONDUCT.md`, Dockstore, Gitpod and devcontainer configs, `pyproject.toml`
+- `snellius` profile: Snellius is an institutional profile in nf-core/configs now, and `-profile snellius` loads that one. This pipeline's profile also added `-p genoa` to every job, overriding the partition the institutional profile picks, so Nextflow checked the job status in the wrong partition and failed every task that ran longer than a few minutes while it still ran
 
 ## v.1.0.0 - [28/7/2025]
 
