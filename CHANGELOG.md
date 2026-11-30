@@ -20,6 +20,7 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - `--skip_fastqc` to skip FastQC on the raw reads
 
 ### `Changed`
+- Subsampling uses the method of [osmoflow](https://github.com/barbarahelena/osmoflow): it samples a proportion of `(n + 5√n + 10) / reads` (was `n / reads + 0.01`, rounded to 2 decimals) with the same seed and keeps the first `n` reads, streaming R1 and R2 at the same time instead of writing uncompressed temporary files. Samples with at most `n` reads are kept whole (before, samples up to ~1% above `n` were). From the same reads, both pipelines now keep the identical subsample. `*_readcount.txt` also gives the reads kept (`Reads out`)
 - nf-validation replaced by nf-schema 3.0.0; samplesheet validation by `assets/schema_input.json` instead of `bin/check_samplesheet.py`
 - `--max_cpus`, `--max_memory` and `--max_time` replaced by `process.resourceLimits` (set in a profile or your own config)
 - FastQC (0.13.0) and MultiQC (1.35) are local typed modules, adapted from nf-core/modules
