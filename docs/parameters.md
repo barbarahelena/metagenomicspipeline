@@ -29,7 +29,8 @@ Reference genome for removing host reads: give --fasta, --bowtie2_index or --gen
 
 | Parameter | Description | Type | Default |
 | --- | --- | --- | --- |
-| `--skip_preprocessing` | Skip all preprocessing (quality filtering, host read removal, run merging, subsampling); FastQC still runs. | boolean | `false` |
+| `--skip_fastqc` | Skip FastQC on the raw reads. | boolean | `false` |
+| `--skip_preprocessing` | Skip all preprocessing (quality filtering, host read removal, run merging, subsampling); FastQC still runs unless --skip_fastqc. | boolean | `false` |
 | `--skip_qualityfilter` | Skip quality filtering and adapter trimming with fastp. | boolean | `false` |
 | `--skip_hostfilter` | Skip host read removal with Bowtie2. | boolean | `false` |
 | `--skip_subsampling` | Skip subsampling of the reads to --subsamplelevel. | boolean | `false` |

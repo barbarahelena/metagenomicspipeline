@@ -24,7 +24,7 @@
 5. Antibiotic resistance genes: [`ShortBRED`](https://github.com/biobakery/shortbred) (optional)
 6. Present a MultiQC report ([`MultiQC`](http://multiqc.info/))
 
-If you only want to use certain parts of the pipeline, you can use the flags `--skip_preprocessing`, `--skip_metaphlan` and `--skip_humann` to skip certain subworkflows. To get Kraken2/Bracken profiles, use `--skip_kraken false`; for ShortBRED, `--skip_shortbred false`.
+If you only want to use certain parts of the pipeline, you can use the flags `--skip_fastqc`, `--skip_preprocessing`, `--skip_metaphlan` and `--skip_humann` to skip certain subworkflows. To get Kraken2/Bracken profiles, use `--skip_kraken false`; for ShortBRED, `--skip_shortbred false`.
 
 ## Usage
 

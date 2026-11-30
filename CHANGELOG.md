@@ -17,6 +17,7 @@ The pipeline now uses Nextflow's static types (typed processes, workflows and pa
 - CI: `nextflow lint` and nf-test on the minimum and latest Nextflow version
 - Documentation rewritten for this version: usage, output and parameters (generated from `nextflow_schema.json`, which now describes every parameter)
 - `run_accession` column in the samplesheet schema; FastQC, fastp and Bowtie2 file names include it
+- `--skip_fastqc` to skip FastQC on the raw reads
 
 ### `Changed`
 - nf-validation replaced by nf-schema 3.0.0; samplesheet validation by `assets/schema_input.json` instead of `bin/check_samplesheet.py`

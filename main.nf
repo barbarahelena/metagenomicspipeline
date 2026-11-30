@@ -42,6 +42,7 @@ params {
     bowtie2_index: Path?                    = null   // directory with the Bowtie2 index (*.bt2)
 
     // Skip steps
+    skip_fastqc: Boolean                    = false
     skip_preprocessing: Boolean             = false
     skip_qualityfilter: Boolean             = false
     skip_hostfilter: Boolean                = false
@@ -136,6 +137,7 @@ workflow {
         adapterlist                      : params.adapterlist,
         fasta                            : fasta,
         bowtie2_index                    : bowtie2_index,
+        skip_fastqc                      : params.skip_fastqc,
         skip_preprocessing               : params.skip_preprocessing,
         skip_qualityfilter               : params.skip_qualityfilter,
         skip_hostfilter                  : params.skip_hostfilter,
