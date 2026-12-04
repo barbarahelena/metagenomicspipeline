@@ -32,9 +32,11 @@ process BOWTIE2_FILTERHOST {
     // read only when it did not align (flag 4). Bowtie2's own --un-conc would also keep the pairs
     // that align discordantly or with one mate only, which are mostly host reads too.
     // 0x900: skip secondary and supplementary records (Bowtie2 writes none without -k).
+    // -N: end the mates' names in /1 and /2 (Bowtie2 strips them), so R1 and R2 reads keep distinct
+    // names when they are concatenated into one file (MetaPhlAn, HUMAnN).
     def keep       = single_end
         ? "-f 4 -F 0x900 -0 ${prefix}_unmapped.fastq.gz"
-        : "-f 12 -F 0x900 -1 ${prefix}_unmapped_1.fastq.gz -2 ${prefix}_unmapped_2.fastq.gz -0 /dev/null -s /dev/null"
+        : "-f 12 -F 0x900 -N -1 ${prefix}_unmapped_1.fastq.gz -2 ${prefix}_unmapped_2.fastq.gz -0 /dev/null -s /dev/null"
     // --reorder: write reads in input order whatever the number of threads, so subsampling
     // (which depends on read order) gives the same reads on every run. The BAM is not sorted:
     // samtools fastq needs the mates of a pair next to each other, and keeps that input order.
