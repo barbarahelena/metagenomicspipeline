@@ -66,13 +66,13 @@ Files are named after the sample (`sample` column of the samplesheet). Before ru
 <summary>Output files</summary>
 
 - `bowtie2/`
-  - `*_unmapped_1.fastq.gz`, `*_unmapped_2.fastq.gz`: reads that did not align to the host genome (paired-end), or `*_unmapped.fastq.gz` (single-end). These are the reads used downstream.
+  - `*_unmapped_1.fastq.gz`, `*_unmapped_2.fastq.gz`: read pairs of which neither mate aligned to the host genome (paired-end), or `*_unmapped.fastq.gz`: reads that did not align (single-end). These are the reads used downstream.
   - `*.bowtie2.log`: Bowtie2 alignment summary, with the percentage of host reads.
   - `*.stats`: SAMtools stats of the alignment.
 
 </details>
 
-[Bowtie2](https://bowtie-bio.sourceforge.net/bowtie2/index.shtml) aligns the reads to the host reference genome (`--fasta`, `--bowtie2_index` or `--genome`); reads that do not align are kept. When no index is given, the pipeline builds one from `--fasta` and stores it in `db/bowtie2/`. [SAMtools](http://www.htslib.org/) gives the alignment statistics.
+[Bowtie2](https://bowtie-bio.sourceforge.net/bowtie2/index.shtml) aligns the reads to the host reference genome (`--fasta`, `--bowtie2_index` or `--genome`); reads that do not align are kept. For paired-end reads a pair is removed when either mate aligns, also when the mates do not align as a proper pair. When no index is given, the pipeline builds one from `--fasta` and stores it in `db/bowtie2/`. [SAMtools](http://www.htslib.org/) gives the alignment statistics.
 
 ### Run merging
 
