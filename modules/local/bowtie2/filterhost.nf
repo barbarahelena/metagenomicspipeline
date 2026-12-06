@@ -25,16 +25,21 @@ process BOWTIE2_FILTERHOST {
     tuple(task.process, 'pigz',     eval('pigz --version 2>&1 | sed "s/pigz //g"')) >> 'versions'
 
     script:
-    def args          = task.ext.args ?: ""
-    def prefix        = task.ext.prefix ?: (run_accession ? "${id}_${run_accession}" : id)
-    def reads_args    = single_end ? "-U ${fastq[0]}" : "-1 ${fastq[0]} -2 ${fastq[1]}"
-    def unmapped_args = single_end ? "--un-gz ${prefix}_unmapped.fastq.gz" : "--un-conc-gz ${prefix}_unmapped.fastq.gz"
-    def rename        = single_end ? "" : """
-    mv ${prefix}_unmapped.fastq.1.gz ${prefix}_unmapped_1.fastq.gz
-    mv ${prefix}_unmapped.fastq.2.gz ${prefix}_unmapped_2.fastq.gz
-    """
+    def args       = task.ext.args ?: ""
+    def prefix     = task.ext.prefix ?: (run_accession ? "${id}_${run_accession}" : id)
+    def reads_args = single_end ? "-U ${fastq[0]}" : "-1 ${fastq[0]} -2 ${fastq[1]}"
+    // Keep a pair only when neither mate aligned to the host (SAM flags 4 and 8 set), a single-end
+    // read only when it did not align (flag 4). Bowtie2's own --un-conc would also keep the pairs
+    // that align discordantly or with one mate only, which are mostly host reads too.
+    // 0x900: skip secondary and supplementary records (Bowtie2 writes none without -k).
+    // -N: end the mates' names in /1 and /2 (Bowtie2 strips them), so R1 and R2 reads keep distinct
+    // names when they are concatenated into one file (MetaPhlAn, HUMAnN).
+    def keep       = single_end
+        ? "-f 4 -F 0x900 -0 ${prefix}_unmapped.fastq.gz"
+        : "-f 12 -F 0x900 -N -1 ${prefix}_unmapped_1.fastq.gz -2 ${prefix}_unmapped_2.fastq.gz -0 /dev/null -s /dev/null"
     // --reorder: write reads in input order whatever the number of threads, so subsampling
-    // (which depends on read order) gives the same reads on every run
+    // (which depends on read order) gives the same reads on every run. The BAM is not sorted:
+    // samtools fastq needs the mates of a pair next to each other, and keeps that input order.
     """
     INDEX=`find -L ./ -name "*.rev.1.bt2" | sed "s/\\.rev.1.bt2\$//"`
     [ -z "\$INDEX" ] && INDEX=`find -L ./ -name "*.rev.1.bt2l" | sed "s/\\.rev.1.bt2l\$//"`
@@ -45,19 +50,14 @@ process BOWTIE2_FILTERHOST {
         ${reads_args} \\
         --threads ${task.cpus} \\
         --reorder \\
-        ${unmapped_args} \\
         ${args} \\
         2> >(tee ${prefix}.bowtie2.log >&2) \\
-        | samtools sort --threads ${task.cpus} -o ${prefix}.bam -
+        | samtools view --threads ${task.cpus} -1 -o ${prefix}.bam -
 
-    samtools \\
-        stats \\
-        ${prefix}.bam \\
-        --threads ${task.cpus} \\
-        > ${prefix}.stats
+    samtools stats --threads ${task.cpus} ${prefix}.bam > ${prefix}.stats
+    samtools fastq --threads ${task.cpus} ${keep} ${prefix}.bam
 
     rm ${prefix}.bam
-    ${rename}
     """
 
     stub:
